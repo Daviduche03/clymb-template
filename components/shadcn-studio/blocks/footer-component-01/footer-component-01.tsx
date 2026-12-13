@@ -10,10 +10,12 @@ type FooterProps = {
   storeName?: string
   logoUrl?: string
   homeHref?: string
+  contactEmail?: string
+  currency?: string
   footer?: StoreFooter
 }
 
-const Footer = ({ storeName = "shadcn/studio", logoUrl, homeHref = "/", footer }: FooterProps) => {
+const Footer = ({ storeName = "shadcn/studio", logoUrl, homeHref = "/", contactEmail, footer }: FooterProps) => {
   const cartHref = `${homeHref === "/" ? "" : homeHref}/cart`
   const defaultColumns: StoreFooterColumn[] = [
     {
@@ -24,22 +26,17 @@ const Footer = ({ storeName = "shadcn/studio", logoUrl, homeHref = "/", footer }
         { label: "Cart", href: cartHref },
       ],
     },
-    {
-      title: "Support",
-      links: [
-        { label: "Shipping", href: "#" },
-        { label: "Returns", href: "#" },
-        { label: "Contact", href: "#" },
-      ],
-    },
-    {
-      title: "Stay in touch",
-      note: "New drops, restocks, and quiet seasonal edits.",
-      links: [{ label: "hello@useclymb.com", href: "#" }],
-    },
+    ...(contactEmail
+      ? [
+          {
+            title: "Contact",
+            links: [{ label: contactEmail, href: `mailto:${contactEmail}` }],
+          } satisfies StoreFooterColumn,
+        ]
+      : []),
   ]
   const columns = footer?.columns ?? defaultColumns
-  const tagline = footer?.tagline || `${storeName} — thoughtfully designed essentials, delivered to your door.`
+  const tagline = footer?.tagline || storeName
 
   return (
     <footer className="border-t bg-white">
@@ -95,14 +92,15 @@ const Footer = ({ storeName = "shadcn/studio", logoUrl, homeHref = "/", footer }
             &copy; {new Date().getFullYear()} <span data-edit-field="footer.storeName">{storeName}</span>. All rights
             reserved.
           </p>
-          <nav className="flex items-center gap-5 text-sm text-zinc-500">
-            <a href="#" className="transition-colors hover:text-zinc-900">
-              Privacy
+          {contactEmail ? (
+            <a
+              href={`mailto:${contactEmail}`}
+              className="flex items-center gap-5 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+            >
+              <Mail className="h-4 w-4" />
+              {contactEmail}
             </a>
-            <a href="#" className="transition-colors hover:text-zinc-900">
-              Terms
-            </a>
-          </nav>
+          ) : null}
         </div>
       </div>
     </footer>

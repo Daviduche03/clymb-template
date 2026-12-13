@@ -5,6 +5,7 @@ import { CartLine } from "@/components/storefront/cart-line"
 import type { ShoppingCartLine } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { CartPageShellRoute2 } from "@/components/storefront/cart-page-shell-route-2"
+import { formatMoney } from "@/lib/cart"
 import type { StorefrontConfig } from "@/lib/types"
 
 type CartPageShellProps = {
@@ -36,6 +37,7 @@ export function CartPageShell({
         lines={lines}
         lineCount={lineCount}
         cartTotal={cartTotal}
+        currency={store.currency}
         storeName={store.name}
         continueHref={continueHref}
         checkoutHref={checkoutHref}
@@ -98,17 +100,17 @@ export function CartPageShell({
               </div>
               <div className="flex items-center justify-between">
                 <span>Subtotal</span>
-                <span>${cartTotal.toFixed(2)}</span>
+                <span>{formatMoney(cartTotal, store.currency ?? lines[0]?.currency)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Shipping</span>
-                <span>Free</span>
+                <span>Calculated at checkout</span>
               </div>
             </div>
             <div className="my-4 border-t border-zinc-200" />
             <div className="flex items-center justify-between text-base font-semibold text-zinc-950">
               <span>Total</span>
-              <span>${cartTotal.toFixed(2)}</span>
+              <span>{formatMoney(cartTotal, store.currency ?? lines[0]?.currency)}</span>
             </div>
             <Button
               className="mt-5 w-full rounded-none border border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"

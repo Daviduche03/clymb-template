@@ -42,6 +42,8 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
   const { lines, cartTotal, isLoaded, cartStoreId, sessionToken } = useCart(store.id)
 
   const [email, setEmail] = useState("")
+  const [customerName, setCustomerName] = useState("")
+  const [customerPhone, setCustomerPhone] = useState("")
   const [shipping, setShipping] = useState<ShippingEstimate | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +56,7 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
   const shippingCost = shipping?.cost ?? 0
   const shippingKnown = shipping != null
   const orderTotal = cartTotal + shippingCost
+  const checkoutCurrency = store.currency ?? cartLinesArray[0]?.currency
 
   if (!isLoaded) return <CheckoutLoading />
 
@@ -102,6 +105,8 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
       const result = await checkout(activeStoreId, {
         sessionToken: token,
         customerEmail: email,
+        customerName: customerName.trim() || undefined,
+        customerPhone: customerPhone.trim() || undefined,
         shippingAddress: shipping
           ? `${shipping.city}, ${shipping.region}, ${shipping.country}`
           : undefined,
@@ -173,10 +178,26 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
                       className={inputClass}
                     />
                   </div>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="customer-name" className="mb-2 block text-[0.7rem] font-medium uppercase tracking-[0.2em] text-zinc-500">
+                        Full name
+                      </label>
+                      <input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Your name" className={inputClass} />
+                    </div>
+                    <div>
+                      <label htmlFor="customer-phone" className="mb-2 block text-[0.7rem] font-medium uppercase tracking-[0.2em] text-zinc-500">
+                        Phone
+                      </label>
+                      <input id="customer-phone" type="tel" autoComplete="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Phone number" className={inputClass} />
+                    </div>
+                  </div>
                 </div>
 
                 <ShippingEstimator
                   subtotal={cartTotal}
+                  currency={checkoutCurrency}
+                  storeCountry={store.country}
                   onEstimate={setShipping}
                   className="mt-5"
                 />
@@ -212,10 +233,10 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
                   >
                     {isSubmitting
                       ? "Processing…"
-                      : `Pay ${formatMoney(orderTotal)}`}
+                      : `Pay ${formatMoney(orderTotal, checkoutCurrency)}`}
                   </Button>
                   <p className="mt-3 text-center text-xs text-zinc-400">
-                    Your order details and {cartTotal > 0 ? `$${cartTotal.toFixed(2)}` : "total"} are
+                    Your order details and {cartTotal > 0 ? formatMoney(cartTotal, checkoutCurrency) : "total"} are
                     secured with encryption.
                   </p>
                 </div>
@@ -269,13 +290,13 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
                 <div className="space-y-2 border-t border-zinc-200 px-6 py-5 text-sm">
                   <div className="flex items-center justify-between text-zinc-500">
                     <span>Subtotal</span>
-                    <span>{formatMoney(cartTotal)}</span>
+                    <span>{formatMoney(cartTotal, checkoutCurrency)}</span>
                   </div>
                   <div className="flex items-center justify-between text-zinc-500">
                     <span>Shipping</span>
                     {shippingKnown ? (
                       <span className={cn(shippingCost === 0 ? "text-emerald-600" : "text-zinc-900")}>
-                        {shippingCost === 0 ? "Free" : formatMoney(shippingCost)}
+                        {shippingCost === 0 ? "Free" : formatMoney(shippingCost, checkoutCurrency)}
                       </span>
                     ) : (
                       <button
@@ -292,7 +313,7 @@ function CheckoutPageContent({ store }: { store: StorefrontConfig }) {
                   <div className="my-2 border-t border-zinc-200" />
                   <div className="flex items-center justify-between text-base font-semibold text-zinc-950">
                     <span>Total</span>
-                    <span>{formatMoney(orderTotal)}</span>
+                    <span>{formatMoney(orderTotal, checkoutCurrency)}</span>
                   </div>
                 </div>
               </div>

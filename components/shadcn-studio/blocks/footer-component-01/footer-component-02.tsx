@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Globe, Mail, MessageCircle, Phone } from "lucide-react"
+import { Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -11,6 +11,8 @@ type FooterProps = {
   logoUrl?: string
   homeHref?: string
   cartHref?: string
+  contactEmail?: string
+  currency?: string
   footer?: StoreFooter
 }
 
@@ -19,6 +21,8 @@ const Footer02 = ({
   logoUrl,
   homeHref = "/",
   cartHref = "/cart",
+  contactEmail,
+  currency,
   footer,
 }: FooterProps) => {
   const defaultColumns: StoreFooterColumn[] = [
@@ -30,21 +34,17 @@ const Footer02 = ({
         { label: "View Cart", href: cartHref },
       ],
     },
-    {
-      title: "Support",
-      links: [
-        { label: "Shipping", href: "#" },
-        { label: "Returns", href: "#" },
-        { label: "Contact", href: "#" },
-      ],
-    },
-    {
-      title: "Join the list",
-      note: "Early access to drops, restocks, and quieter seasonal edits.",
-    },
+    ...(contactEmail
+      ? [
+          {
+            title: "Contact",
+            links: [{ label: contactEmail, href: `mailto:${contactEmail}` }],
+          } satisfies StoreFooterColumn,
+        ]
+      : []),
   ]
   const columns = footer?.columns ?? defaultColumns
-  const tagline = footer?.tagline || "Elevated essentials for training, commute, and daily uniform dressing."
+  const tagline = footer?.tagline || storeName
 
   return (
     <footer className="border-t bg-white">
@@ -61,20 +61,15 @@ const Footer02 = ({
             <p data-edit-field="footer.tagline" className="max-w-xs text-sm leading-6 text-zinc-600">
               {tagline}
             </p>
-            <div className="flex space-x-5">
-              <a href="#" className="text-zinc-500 transition-colors hover:text-zinc-900">
-                <Globe className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-zinc-500 transition-colors hover:text-zinc-900">
+            {contactEmail ? (
+              <a
+                href={`mailto:${contactEmail}`}
+                className="flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+              >
                 <Mail className="h-5 w-5" />
+                {contactEmail}
               </a>
-              <a href="#" className="text-zinc-500 transition-colors hover:text-zinc-900">
-                <MessageCircle className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-zinc-500 transition-colors hover:text-zinc-900">
-                <Phone className="h-5 w-5" />
-              </a>
-            </div>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-2 gap-8">
@@ -147,10 +142,11 @@ const Footer02 = ({
             &copy; {new Date().getFullYear()} <span data-edit-field="footer.storeName">{storeName}</span>. All rights
             reserved.
           </p>
-          <div className="flex items-center space-x-4">
-            <span className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">USD ($)</span>
-            <span className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">English</span>
-          </div>
+          {currency ? (
+            <div className="flex items-center space-x-4">
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">{currency}</span>
+            </div>
+          ) : null}
         </div>
       </div>
     </footer>

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { ShieldCheck, Truck } from "lucide-react"
 import { CartRoute2Empty, CartRoute2Line } from "@/components/storefront/cart-line-route-2"
+import { formatMoney } from "@/lib/cart"
 import type { ShoppingCartLine } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +12,7 @@ export type CartPageShellRoute2Props = {
   lines: ShoppingCartLine[]
   lineCount: number
   cartTotal: number
+  currency?: string
   storeName: string
   continueHref: string
   checkoutHref: string
@@ -22,6 +24,7 @@ export function CartPageShellRoute2({
   lines,
   lineCount,
   cartTotal,
+  currency,
   storeName,
   continueHref,
   checkoutHref,
@@ -71,11 +74,11 @@ export function CartPageShellRoute2({
                 </div>
                 <div className="flex items-center justify-between">
                   <dt>Subtotal</dt>
-                  <dd className="font-medium text-zinc-900">${cartTotal.toFixed(2)}</dd>
+                  <dd className="font-medium text-zinc-900">{formatMoney(cartTotal, currency ?? lines[0]?.currency)}</dd>
                 </div>
                 <div className="flex items-center justify-between">
                   <dt>Shipping</dt>
-                  <dd className="font-medium text-emerald-600">Free</dd>
+                  <dd className="font-medium text-zinc-900">Calculated at checkout</dd>
                 </div>
               </dl>
 
@@ -83,7 +86,7 @@ export function CartPageShellRoute2({
 
               <div className="flex items-center justify-between">
                 <span className="text-base font-semibold text-zinc-950">Total</span>
-                <span className="text-xl font-semibold text-zinc-950">${cartTotal.toFixed(2)}</span>
+                <span className="text-xl font-semibold text-zinc-950">{formatMoney(cartTotal, currency ?? lines[0]?.currency)}</span>
               </div>
 
               <div className="mt-5">
@@ -99,11 +102,11 @@ export function CartPageShellRoute2({
             <ul className="space-y-2 text-sm text-zinc-500">
               <li className={cn("flex items-center gap-2")}>
                 <Truck className="h-4 w-4 text-zinc-400" />
-                Free standard shipping on all orders
+                Shipping calculated at checkout
               </li>
               <li className={cn("flex items-center gap-2")}>
                 <ShieldCheck className="h-4 w-4 text-zinc-400" />
-                Secure checkout, encrypted payment
+                Payment options shown at checkout
               </li>
             </ul>
           </aside>

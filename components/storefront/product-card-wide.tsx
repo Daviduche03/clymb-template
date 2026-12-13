@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Check, HeartIcon, ShoppingCartIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import type { ProductItem } from "@/components/shadcn-studio/blocks/product-list-01/product-list-01"
+import { formatMoney } from "@/lib/cart"
 import { cn } from "@/lib/utils"
 
 type ProductCardWideProps = {
@@ -103,9 +104,9 @@ export function ProductCardWide({
 
         <div className="mt-auto pt-4">
           <div className="flex flex-wrap items-baseline gap-2 text-zinc-950">
-            <span className="text-base font-semibold">${(product.salePrice ?? product.price).toFixed(2)}</span>
+            <span className="text-base font-semibold">{formatMoney(product.salePrice ?? product.price, product.currency)}</span>
             {product.salePrice ? (
-              <span className="text-sm text-zinc-400 line-through">${product.price.toFixed(2)}</span>
+              <span className="text-sm text-zinc-400 line-through">{formatMoney(product.price, product.currency)}</span>
             ) : null}
           </div>
 

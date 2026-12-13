@@ -7,6 +7,7 @@ type FooterProps = {
   logoUrl?: string
   homeHref?: string
   cartHref?: string
+  contactEmail?: string
   footer?: StoreFooter
 }
 
@@ -15,6 +16,7 @@ const Footer03 = ({
   logoUrl,
   homeHref = "/",
   cartHref = "/cart",
+  contactEmail,
   footer,
 }: FooterProps) => {
   const defaultColumns: StoreFooterColumn[] = [
@@ -28,15 +30,14 @@ const Footer03 = ({
     {
       links: [
         { label: "Cart", href: cartHref },
-        { label: "Shipping", href: "#" },
-        { label: "Returns", href: "#" },
+        ...(contactEmail
+          ? [{ label: contactEmail, href: `mailto:${contactEmail}` }]
+          : []),
       ],
     },
   ]
   const columns = footer?.columns ?? defaultColumns
-  const tagline =
-    footer?.tagline ||
-    "Premium essentials with quieter branding, better fabric choices, and a sharper everyday uniform."
+  const tagline = footer?.tagline || storeName
 
   return (
     <footer className="border-t bg-white">

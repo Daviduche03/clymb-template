@@ -109,7 +109,13 @@ function HeroSectionVariant({ store }: { store: StorefrontConfig }) {
 function FooterVariant({ store }: { store: StorefrontConfig }) {
   const homeHref = "/"
   const cartHref = "/cart"
-  const footerProps = { storeName: store.name, logoUrl: store.theme?.logoUrl, footer: store.footer }
+  const footerProps = {
+    storeName: store.name,
+    logoUrl: store.theme?.logoUrl,
+    footer: store.footer,
+    contactEmail: store.contactEmail,
+    currency: store.currency,
+  }
 
   if (store.variants.footer === "footer-02") {
     return <Footer02 {...footerProps} homeHref={homeHref} cartHref={cartHref} />

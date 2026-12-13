@@ -92,6 +92,13 @@ export function ProductDetailThree({ product, onAddToCart, className }: ProductD
                 </p>
               ) : null}
             </div>
+            {model.unit || model.minQuantity != null ? (
+              <p className="mt-2 text-sm text-zinc-500">
+                {model.unit ? `Per ${model.unit}` : null}
+                {model.unit && model.minQuantity != null ? " · " : null}
+                {model.minQuantity != null ? `Minimum order ${model.minQuantity}` : null}
+              </p>
+            ) : null}
 
             <div>
               <div className="mb-3 flex items-center justify-between">

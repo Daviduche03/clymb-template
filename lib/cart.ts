@@ -45,7 +45,7 @@ export function useCartLineState({ line, onQuantityChange }: ShoppingCartLinePro
 
 export function formatLineMeta(item: ShoppingCartLine) {
   if (item.variantTitle) return item.variantTitle
-  if (item.category && item.category !== "Wearable") return item.category
+  if (item.category && item.category !== "Wearable" && item.category !== "Products") return item.category
   return null
 }
 

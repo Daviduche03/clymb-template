@@ -7,14 +7,8 @@ import { useState } from "react"
 import type { StoreBanner } from "@/lib/types"
 
 const defaultBanner = {
-  message: "Get 20% off your first order with code WELCOME20",
   link: "/shop",
   linkText: "Shop Now",
-}
-
-const defaultPromoThree = {
-  headline: "Flash Sale Ends Today",
-  note: "Limited time — while stock lasts",
 }
 
 type BannerProps = {
@@ -24,9 +18,9 @@ type BannerProps = {
 export function PromoBannerOne({ banner }: BannerProps) {
   const [isVisible, setIsVisible] = useState(true)
 
-  if (!isVisible) return null
+  if (!isVisible || !banner?.message?.trim()) return null
 
-  const message = banner?.message || defaultBanner.message
+  const message = banner.message
   const link = banner?.link || defaultBanner.link
   const linkText = banner?.linkText || defaultBanner.linkText
 
@@ -56,10 +50,10 @@ export function PromoBannerOne({ banner }: BannerProps) {
 export function PromoBannerThree({ banner }: BannerProps) {
   const [isVisible, setIsVisible] = useState(true)
 
-  if (!isVisible) return null
+  if (!isVisible || (!banner?.headline?.trim() && !banner?.note?.trim())) return null
 
-  const headline = banner?.headline || defaultPromoThree.headline
-  const note = banner?.note || defaultPromoThree.note
+  const headline = banner?.headline
+  const note = banner?.note
   const link = banner?.link || defaultBanner.link
   const linkText = banner?.linkText || defaultBanner.linkText
 

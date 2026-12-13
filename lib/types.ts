@@ -30,23 +30,28 @@ export type ProductDetailModel = {
   images: string[]
   sizes: string[]
   currency: string
+  unit?: string
+  minQuantity?: number
   /** Price shown as the main (sale) price */
   currentPrice: number
   /** Optional list / MSRP price */
   compareAtPrice?: number
   stockMessage?: string
-  sizeAvailability?: Record<string, number>
+  sizeAvailability?: Record<string, number | null>
 }
 
 export type StoreProduct = ProductItem & {
   id?: string
   slug: string
+  currency?: string
+  unit?: string
+  minQuantity?: number
   detail?: Partial<ProductDetailModel>
   variants?: Array<{
     id: string
     title: string
-    available: number
-    inventory?: number
+    available: number | null
+    inventory?: number | null
     reserved?: number
   }>
 }
@@ -110,6 +115,9 @@ export type StoreFooter = {
 export type StorefrontConfig = {
   id: string
   name: string
+  currency?: string
+  country?: string
+  contactEmail?: string
   heroBadge: string
   heroTitle: string
   heroDescription: string
@@ -137,40 +145,49 @@ export function mapNavigationForStore(nav: NavigationSection[]): NavigationSecti
   return nav
 }
 
-export function productToDetailModel(product: StoreProduct): ProductDetailModel {
+export function productToDetailModel(product: StoreProduct, storeCurrency?: string): ProductDetailModel {
   const unit = product.salePrice ?? product.price
   const sizeAvailability =
     product.variants && product.variants.length > 0
       ? Object.fromEntries(product.variants.map((variant) => [variant.title, variant.available]))
       : undefined
-  const totalAvailable =
+  const hasUntracked =
     product.variants && product.variants.length > 0
-      ? product.variants.reduce((sum, variant) => sum + variant.available, 0)
-      : (product.inventory ?? 0)
+      ? product.variants.some((variant) => variant.available === null || variant.available === undefined)
+      : product.inventory === null || product.inventory === undefined
+  const totalAvailable: number | null = hasUntracked
+    ? null
+    : product.variants && product.variants.length > 0
+      ? product.variants.reduce((sum, variant) => sum + (variant.available ?? 0), 0)
+      : (product.inventory ?? null)
 
   return {
     name: product.name,
-    category: product.detail?.category ?? (product.badges.join(" · ") || "Wearables"),
+    category: product.detail?.category ?? (product.badges.join(" · ") || "Products"),
     description:
       product.detail?.description ??
-      `Includes ${product.badges.join(" · ")}. Built for all-day comfort, fitness tracking, and seamless notifications.`,
+      (product.badges.length > 0 ? `Includes ${product.badges.join(" · ")}.` : ""),
     images: product.detail?.images ?? [product.image, product.image, product.image, product.image],
-    sizes: product.detail?.sizes ?? product.variants?.map((variant) => variant.title) ?? ["40mm", "44mm", "Ultra"],
-    currency: product.detail?.currency ?? "USD",
+    sizes: product.detail?.sizes ?? product.variants?.map((variant) => variant.title) ?? ["Default"],
+    currency: storeCurrency ?? product.detail?.currency ?? product.currency ?? "USD",
+    unit: product.detail?.unit ?? product.unit,
+    minQuantity: product.detail?.minQuantity ?? product.minQuantity,
     currentPrice: product.detail?.currentPrice ?? unit,
     compareAtPrice:
       product.detail?.compareAtPrice ?? (product.salePrice != null ? product.price : undefined),
     stockMessage:
-      totalAvailable <= 0
-        ? "Out of stock"
-        : totalAvailable <= 3
-          ? `Only ${totalAvailable} left`
-          : (product.detail?.stockMessage ?? "In stock"),
+      totalAvailable === null
+        ? (product.detail?.stockMessage ?? "In stock")
+        : totalAvailable <= 0
+          ? "Out of stock"
+          : totalAvailable <= 3
+            ? `Only ${totalAvailable} left`
+            : (product.detail?.stockMessage ?? "In stock"),
     sizeAvailability,
   }
 }
 
-export function toCartLine(product: StoreProduct, quantity: number, variantTitle?: string): ShoppingCartLine {
+export function toCartLine(product: StoreProduct, quantity: number, variantTitle?: string, storeCurrency?: string): ShoppingCartLine {
   const defaultVariantTitle = (product.detail?.sizes ?? [])[0] ?? "Default"
   const selectedTitle = variantTitle || defaultVariantTitle
   const matchingVariant = product.variants?.find((v) => v.title.toLowerCase() === selectedTitle.toLowerCase())
@@ -179,14 +196,14 @@ export function toCartLine(product: StoreProduct, quantity: number, variantTitle
     productId: product.id,
     name: product.name,
     category: variantTitle
-      ? `${product.badges[0] ?? "Wearable"} · ${variantTitle}`
-      : (product.badges[0] ?? "Wearable"),
+      ? `${product.badges[0] ?? "Products"} · ${variantTitle}`
+      : (product.badges[0] ?? "Products"),
     image: product.image,
     price: product.salePrice ?? product.price,
     quantity,
     variantId: matchingVariant?.id ?? (matchingVariant?.title ?? selectedTitle),
     variantTitle,
-    currency: product.detail?.currency ?? "USD",
+    currency: storeCurrency ?? product.currency ?? product.detail?.currency ?? "USD",
   }
 }
 

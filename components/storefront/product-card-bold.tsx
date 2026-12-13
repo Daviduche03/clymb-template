@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Check, HeartIcon, ShoppingCartIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import type { ProductItem } from "@/components/shadcn-studio/blocks/product-list-01/product-list-01"
+import { formatMoney } from "@/lib/cart"
 import { cn } from "@/lib/utils"
 
 type ProductCardBoldProps = {
@@ -107,7 +108,7 @@ export function ProductCardBold({
           </h3>
         )}
 
-        <p className="mt-2 text-lg font-semibold text-zinc-950">${(product.salePrice ?? product.price).toFixed(2)}</p>
+        <p className="mt-2 text-lg font-semibold text-zinc-950">{formatMoney(product.salePrice ?? product.price, product.currency)}</p>
 
         <div className="mt-4 border-t border-zinc-200 pt-3">
           {onAddToCart ? (

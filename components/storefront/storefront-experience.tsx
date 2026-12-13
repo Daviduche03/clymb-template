@@ -57,30 +57,37 @@ export function StorefrontExperience({
   const { isWishlisted: isSlugWishlisted, toggleWishlist: toggleSlugWishlist } = useWishlist(config.id)
 
   const sections = useMemo(() => getDefaultStorefrontSections(config), [config])
-  const detailModel = useMemo(() => (selected ? productToDetailModel(selected) : null), [selected])
+  const detailModel = useMemo(() => (selected ? productToDetailModel(selected, config.currency) : null), [selected, config.currency])
 
   const allowDetailDialog = config.variants.productDetails === "dialog" || config.variants.productDetails === "both"
   const allowDetailRoute = config.variants.productDetails === "route" || config.variants.productDetails === "both"
 
   const productHref = useCallback((slug: string) => `/products/${slug}`, [])
 
-  const getInventory = useCallback((product: StoreProduct, variantTitle?: string) => {
+  const getInventory = useCallback((product: StoreProduct, variantTitle?: string): number | null => {
     if (product.variants && product.variants.length > 0) {
       if (variantTitle) {
-        return product.variants.find((variant) => variant.title === variantTitle)?.available ?? 0
+        const found = product.variants.find((variant) => variant.title === variantTitle)
+        return found ? found.available : null
       }
-      return product.variants.reduce((sum, variant) => sum + variant.available, 0)
+      if (product.variants.some((variant) => variant.available === null || variant.available === undefined)) {
+        return null
+      }
+      return product.variants.reduce((sum, variant) => sum + (variant.available ?? 0), 0)
     }
-    return product.inventory ?? 0
+    return product.inventory ?? null
   }, [])
   const isOutOfStock = useCallback(
-    (product: StoreProduct, variantTitle?: string) => getInventory(product, variantTitle) <= 0,
+    (product: StoreProduct, variantTitle?: string) => {
+      const available = getInventory(product, variantTitle)
+      return available !== null && available <= 0
+    },
     [getInventory],
   )
   const isLowStock = useCallback(
     (product: StoreProduct, variantTitle?: string) => {
       const available = getInventory(product, variantTitle)
-      return available > 0 && available <= 3
+      return available !== null && available > 0 && available <= 3
     },
     [getInventory],
   )
@@ -88,9 +95,9 @@ export function StorefrontExperience({
   const addToCart = useCallback(
     (product: StoreProduct, quantity: number, variantTitle?: string) => {
       if (isOutOfStock(product, variantTitle)) return
-      void addToCartBase(toCartLine(product, quantity, variantTitle)).catch(() => {})
+      void addToCartBase(toCartLine(product, quantity, variantTitle, config.currency)).catch(() => {})
     },
-    [addToCartBase, isOutOfStock],
+    [addToCartBase, config.currency, isOutOfStock],
   )
 
   const scrollToCollection = useCallback(() => {
@@ -241,7 +248,8 @@ export function StorefrontExperience({
     const storefrontSectionRegistry: {
       [K in StorefrontSection["type"]]: (section: Extract<StorefrontSection, { type: K }>) => ReactNode
     } = {
-      categories: (section) => (
+      categories: (section) =>
+        config.categories.length === 0 ? null : (
         <CategoriesSection
           key="categories"
           config={config}
@@ -252,7 +260,8 @@ export function StorefrontExperience({
           scrollToCollection={scrollToCollection}
         />
       ),
-      "featured-products": (section) => (
+      "featured-products": (section) =>
+        config.products.length === 0 ? null : (
         <FeaturedProductsSection
           key="featured-products"
           title={section.title ?? "Featured products"}
@@ -269,7 +278,8 @@ export function StorefrontExperience({
           isLowStock={isLowStock}
         />
       ),
-      merchandising: (section) => (
+      merchandising: (section) =>
+        config.products.length === 0 ? null : (
         <MerchandisingSection
           key="merchandising"
           title={section.title ?? "Collection highlights"}

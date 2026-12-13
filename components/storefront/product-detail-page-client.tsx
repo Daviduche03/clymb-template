@@ -65,22 +65,22 @@ export function ProductDetailPageClient({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {store.variants.productPage === "gallery-sticky-left" ? (
           <ProductDetailTwo
-            product={productToDetailModel(product)}
+            product={productToDetailModel(product, store.currency)}
             className="mx-auto max-w-none"
-            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size))}
+            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size, store.currency))}
           />
         ) : store.variants.productPage === "gallery-sticky-right" ? (
           <ProductDetailThree
-            product={productToDetailModel(product)}
+            product={productToDetailModel(product, store.currency)}
             className="mx-auto max-w-none"
-            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size))}
+            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size, store.currency))}
           />
         ) : (
           <ProductDetailOne
-            product={productToDetailModel(product)}
+            product={productToDetailModel(product, store.currency)}
             variant={store.variants.productPage}
             className="mx-auto max-w-none"
-            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size))}
+            onAddToCart={(quantity, size) => addToCart(toCartLine(product, quantity, size, store.currency))}
           />
         )}
       </div>

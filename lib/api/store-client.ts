@@ -124,6 +124,7 @@ export type OrderResponse = {
   orderNumber: string
   status: string
   paymentStatus: string
+  currency?: string
   subtotal: number
   total: number
   customerEmail: string
@@ -146,6 +147,7 @@ export type CheckoutResponse = {
     customerEmail: string
   }
   paymentUrl: string
+  currency?: string
 }
 
 export async function getStore(storeId: string, opts?: { origin?: string }): Promise<StoreResponse> {
@@ -294,6 +296,8 @@ export async function checkout(
     customerEmail: string
     shippingAddress?: string
     idempotencyKey?: string
+    customerName?: string
+    customerPhone?: string
   },
 ): Promise<CheckoutResponse> {
   return request<CheckoutResponse>(`/${storeId}/checkout`, {

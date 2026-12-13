@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { Check, HeartIcon, ShoppingCartIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
+import { formatMoney } from "@/lib/cart"
 import { cn } from "@/lib/utils"
 
 export type ProductItem = {
@@ -14,7 +15,8 @@ export type ProductItem = {
 	name: string
 	price: number
 	salePrice?: number
-	inventory?: number
+	inventory?: number | null
+	currency?: string
 	badges: string[]
 	href?: string
 	slug: string
@@ -216,10 +218,10 @@ const ProductList = ({
 
 								<div className={cn("flex flex-wrap items-center text-zinc-950", variant === "grid-02" ? "gap-1.5 text-[0.92rem]" : "gap-2 text-[0.95rem]")}>
 									<span className={cn(variant === "grid-02" ? "font-normal" : "font-medium")}>
-										${(product.salePrice ?? product.price).toFixed(2)}
+										{formatMoney(product.salePrice ?? product.price, product.currency)}
 									</span>
 									{product.salePrice ? (
-										<span className="text-sm text-zinc-400 line-through">${product.price.toFixed(2)}</span>
+										<span className="text-sm text-zinc-400 line-through">{formatMoney(product.price, product.currency)}</span>
 									) : null}
 								</div>
 

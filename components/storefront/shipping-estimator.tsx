@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Loader2, MapPin, Truck } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatMoney } from "@/lib/cart"
@@ -18,10 +18,32 @@ export type ShippingEstimate = {
 export type ShippingEstimatorProps = {
   subtotal: number
   currency?: string
+  storeCountry?: string
   /** When omitted, the store has no free-shipping threshold and none is promised. */
   freeShippingThreshold?: number
   onEstimate?: (estimate: ShippingEstimate | null) => void
   className?: string
+}
+
+const COUNTRY_LABELS: Record<string, string> = {
+  US: "United States", GB: "United Kingdom", NG: "Nigeria", GH: "Ghana", KE: "Kenya",
+  ZA: "South Africa", EG: "Egypt", MA: "Morocco", CA: "Canada", AU: "Australia",
+  DE: "Germany", FR: "France", NL: "Netherlands", ES: "Spain", IT: "Italy",
+  IN: "India", PK: "Pakistan", BD: "Bangladesh", SG: "Singapore", MY: "Malaysia",
+  TH: "Thailand", PH: "Philippines", VN: "Vietnam", ID: "Indonesia", JP: "Japan",
+  KR: "South Korea", BR: "Brazil", MX: "Mexico", AE: "United Arab Emirates",
+  SA: "Saudi Arabia", TZ: "Tanzania", UG: "Uganda", RW: "Rwanda", ZM: "Zambia",
+  ZW: "Zimbabwe", SN: "Senegal", CO: "Colombia", PE: "Peru", CL: "Chile",
+  AR: "Argentina", TR: "Turkey", PL: "Poland", SE: "Sweden", NO: "Norway",
+  DK: "Denmark", FI: "Finland", PT: "Portugal", IE: "Ireland", NZ: "New Zealand",
+  CH: "Switzerland", BE: "Belgium", AT: "Austria", CZ: "Czech Republic",
+  HU: "Hungary", RO: "Romania", GR: "Greece", IL: "Israel", QA: "Qatar",
+  KW: "Kuwait", OM: "Oman", BH: "Bahrain", JO: "Jordan",
+}
+
+const COUNTRY_RATES: Record<string, number> = {
+  US: 6, GB: 9, DE: 11, FR: 11, CA: 12, AU: 15, JP: 14,
+  NG: 2500, GH: 180, KE: 4500, ZA: 180, EG: 350, MA: 60,
 }
 
 type RegionRates = {
@@ -45,6 +67,17 @@ const REGION_RATES: RegionRates[] = [
     ],
   },
   {
+    label: "Africa",
+    countries: [
+      { value: "NG", label: "Nigeria", rate: 2500, eta: "2–4 business days" },
+      { value: "GH", label: "Ghana", rate: 180, eta: "3–6 business days" },
+      { value: "KE", label: "Kenya", rate: 4500, eta: "3–6 business days" },
+      { value: "ZA", label: "South Africa", rate: 180, eta: "4–7 business days" },
+      { value: "EG", label: "Egypt", rate: 350, eta: "5–8 business days" },
+      { value: "MA", label: "Morocco", rate: 60, eta: "5–8 business days" },
+    ],
+  },
+  {
     label: "Rest of world",
     countries: [
       { value: "CA", label: "Canada", rate: 12, eta: "6–9 business days" },
@@ -54,24 +87,56 @@ const REGION_RATES: RegionRates[] = [
   },
 ]
 
-const ALL_COUNTRIES = REGION_RATES.flatMap((region) => region.countries)
+const BASE_COUNTRIES = REGION_RATES.flatMap((region) => region.countries)
+
+export function resolveShippingCountries(storeCountry?: string): { groups: RegionRates[]; all: RegionRates["countries"] } {
+  const code = storeCountry?.trim().toUpperCase()
+  if (!code || BASE_COUNTRIES.some((c) => c.value === code)) {
+    return { groups: REGION_RATES, all: BASE_COUNTRIES }
+  }
+  const own = {
+    value: code,
+    label: COUNTRY_LABELS[code] ?? code,
+    rate: COUNTRY_RATES[code] ?? 0,
+    eta: "Confirmed after your order",
+  }
+  return {
+    groups: [{ label: "Your country", countries: [own] }, ...REGION_RATES],
+    all: [own, ...BASE_COUNTRIES],
+  }
+}
 
 export function ShippingEstimator({
   subtotal,
   currency = "USD",
+  storeCountry,
   freeShippingThreshold,
   onEstimate,
   className,
 }: ShippingEstimatorProps) {
+  const { groups: regionRates, all: allCountries } = useMemo(
+    () => resolveShippingCountries(storeCountry),
+    [storeCountry],
+  )
   const [countryValue, setCountryValue] = useState("US")
   const [region, setRegion] = useState("")
   const [city, setCity] = useState("")
   const [isCalculating, setIsCalculating] = useState(false)
   const [estimate, setEstimate] = useState<ShippingEstimate | null>(null)
 
+  useEffect(() => {
+    const code = storeCountry?.trim().toUpperCase()
+    if (code && allCountries.some((c) => c.value === code)) {
+      setCountryValue(code)
+      setEstimate(null)
+      onEstimate?.(null)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeCountry])
+
   const selectedCountry = useMemo(
-    () => ALL_COUNTRIES.find((c) => c.value === countryValue),
-    [countryValue],
+    () => allCountries.find((c) => c.value === countryValue),
+    [allCountries, countryValue],
   )
 
   const canCalculate = Boolean(selectedCountry && city.trim() && region.trim())
@@ -130,7 +195,7 @@ export function ShippingEstimator({
             }}
             className={cn(inputClass, "appearance-none")}
           >
-            {REGION_RATES.map((regionGroup) => (
+            {regionRates.map((regionGroup) => (
               <optgroup key={regionGroup.label} label={regionGroup.label}>
                 {regionGroup.countries.map((country) => (
                   <option key={country.value} value={country.value}>
@@ -158,7 +223,7 @@ export function ShippingEstimator({
               setEstimate(null)
               onEstimate?.(null)
             }}
-            placeholder="e.g. California"
+            placeholder="Your region or state"
             className={inputClass}
           />
         </div>
@@ -179,7 +244,7 @@ export function ShippingEstimator({
               setEstimate(null)
               onEstimate?.(null)
             }}
-            placeholder="e.g. Los Angeles"
+            placeholder="Your city"
             className={inputClass}
           />
         </div>

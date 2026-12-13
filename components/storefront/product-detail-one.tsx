@@ -143,6 +143,13 @@ export function ProductDetailOne({ product, onAddToCart, className, variant = "e
               </p>
             ) : null}
           </div>
+          {model.unit || model.minQuantity != null ? (
+            <p className="mt-2 text-sm text-zinc-500">
+              {model.unit ? `Per ${model.unit}` : null}
+              {model.unit && model.minQuantity != null ? " · " : null}
+              {model.minQuantity != null ? `Minimum order ${model.minQuantity}` : null}
+            </p>
+          ) : null}
 
           <div>
             <h3 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">Size</h3>
